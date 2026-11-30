@@ -16,7 +16,6 @@ const routes: Routes = [
     loadChildren: () => import('./pages/cadastro/cadastro.module').then((module) => module.CadastroModule),
     title: 'MoedaX | Cadastro',
   },
-<<<<<<< HEAD
   {
     path: 'mercado',
     loadChildren: () => import('./pages/section-page/section-page.module').then((module) => module.SectionPageModule),
@@ -41,11 +40,6 @@ const routes: Routes = [
     data: { title: 'Histórico', section: 'history' },
     title: 'MoedaX | Histórico',
   },
-=======
-  { path: 'mercado', loadChildren: () => import('./pages/section-page/section-page.module').then((module) => module.SectionPageModule), data: { title: 'Mercado' }, title: 'MoedaX | Mercado' },
-  { path: 'alertas', loadChildren: () => import('./pages/section-page/section-page.module').then((module) => module.SectionPageModule), data: { title: 'Alertas' }, title: 'MoedaX | Alertas' },
-  { path: 'historico', loadChildren: () => import('./pages/section-page/section-page.module').then((module) => module.SectionPageModule), data: { title: 'Histórico' }, title: 'MoedaX | Histórico' },
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   { path: '**', redirectTo: '' },
 ];
 

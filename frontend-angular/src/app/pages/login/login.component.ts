@@ -72,42 +72,6 @@ export class LoginComponent implements OnInit {
     }
   }
 
-<<<<<<< HEAD
-=======
-  async signInWithGoogle(): Promise<void> {
-    this.loading = true;
-    this.message = '';
-    try {
-      await this.auth.signInWithGoogle(`${window.location.origin}/`);
-    } catch (error) {
-      this.showMessage(this.auth.mapError(error));
-      this.loading = false;
-      this.changeDetector.markForCheck();
-    }
-  }
-
-  async resetPassword(): Promise<void> {
-    const email = this.form.controls.email;
-    email.markAsTouched();
-    if (email.invalid) {
-      this.showMessage('Informe um e-mail válido para receber o link de recuperação.');
-      return;
-    }
-
-    this.loading = true;
-    this.message = '';
-    try {
-      await this.auth.resetPassword(email.value.trim(), `${window.location.origin}/login`);
-      this.showMessage('Enviamos um link de recuperação para o seu e-mail.', 'success');
-    } catch (error) {
-      this.showMessage(this.auth.mapError(error));
-    } finally {
-      this.loading = false;
-      this.changeDetector.markForCheck();
-    }
-  }
-
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   private showMessage(message: string, type: 'error' | 'success' = 'error'): void {
     this.message = message;
     this.messageType = type;

@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 import { inject, Injectable } from '@angular/core';
 import { CloudflareApiService } from './cloudflare-api.service';
-=======
-import { Injectable } from '@angular/core';
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 export interface MarketAsset {
   symbol: string;
@@ -16,7 +12,6 @@ export interface MarketAsset {
   color: string;
 }
 
-<<<<<<< HEAD
 export interface DemoInvestment {
   id: string;
   symbol: string;
@@ -46,19 +41,12 @@ export interface DemoTransaction {
   date: string;
 }
 
-=======
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 export interface DemoAccount {
   balance: number;
   deposits: Array<{ amount: number; date: string }>;
   holdings: Record<string, number>;
-<<<<<<< HEAD
   investments: DemoInvestment[];
   transactions: DemoTransaction[];
-=======
-  investments: Array<{ symbol: string; amount: number; quantity: number; date: string }>;
-  transactions: Array<{ type: string; title: string; description: string; amount: number; date: string }>;
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   investedTotal: number;
 }
 
@@ -69,14 +57,11 @@ const FALLBACK_ASSETS: MarketAsset[] = [
   { symbol: 'EUR', name: 'Euro', type: 'fiat', price: 'R$ 6,1087', change: '+0,16%', direction: 'up', icon: '€', color: 'eur' },
 ];
 
-<<<<<<< HEAD
 const accountKey = (userId: string): string => `moedax_demo_account_${userId}`;
 const alertKey = (userId: string): string => `moedax_demo_alerts_${userId}`;
 const createId = (): string => globalThis.crypto?.randomUUID?.()
   ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
-=======
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 const emptyAccount = (): DemoAccount => ({
   balance: 0,
   deposits: [],
@@ -88,20 +73,10 @@ const emptyAccount = (): DemoAccount => ({
 
 @Injectable({ providedIn: 'root' })
 export class MoedaxDataService {
-<<<<<<< HEAD
   private readonly api = inject(CloudflareApiService);
 
   async getAssets(): Promise<MarketAsset[]> {
     const result = await this.api.request<{ assets?: MarketAsset[] }>('/api/assets');
-=======
-  async getAssets(): Promise<MarketAsset[]> {
-    const response = await fetch('/api/assets');
-    if (!response.ok) {
-      throw new Error('Não foi possível carregar as cotações do servidor.');
-    }
-
-    const result = (await response.json()) as { assets?: MarketAsset[] };
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     if (!Array.isArray(result.assets) || result.assets.length === 0) {
       throw new Error('O servidor não retornou cotações disponíveis.');
     }
@@ -109,34 +84,20 @@ export class MoedaxDataService {
   }
 
   async getHistory(symbol: string): Promise<Array<{ timestamp: number; price: number }>> {
-<<<<<<< HEAD
     const result = await this.api.request<{ history?: Array<{ timestamp: number; price: number }> }>(
       `/api/history?symbol=${encodeURIComponent(symbol)}&period=24h`,
     );
-=======
-    const response = await fetch(`/api/history?symbol=${encodeURIComponent(symbol)}&period=24h`);
-    if (!response.ok) {
-      throw new Error(`Não foi possível carregar o histórico de ${symbol}.`);
-    }
-
-    const result = (await response.json()) as { history?: Array<{ timestamp: number; price: number }> };
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     return Array.isArray(result.history) ? result.history : [];
   }
 
   getAccount(userId: string): DemoAccount {
-<<<<<<< HEAD
     const stored = localStorage.getItem(accountKey(userId));
-=======
-    const stored = localStorage.getItem(`moedax_demo_account_${userId}`);
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     if (!stored) {
       return emptyAccount();
     }
 
     try {
       const account = JSON.parse(stored) as Partial<DemoAccount>;
-<<<<<<< HEAD
       const investments = Array.isArray(account.investments)
         ? account.investments.map((investment, index) => {
           const quantity = Number(investment.quantity) || 0;
@@ -172,15 +133,6 @@ export class MoedaxDataService {
         investedTotal: investments.length
           ? investments.reduce((total, investment) => total + investment.amount, 0)
           : Number(account.investedTotal) || 0,
-=======
-      return {
-        ...emptyAccount(),
-        ...account,
-        deposits: Array.isArray(account.deposits) ? account.deposits : [],
-        holdings: account.holdings && typeof account.holdings === 'object' ? account.holdings : {},
-        investments: Array.isArray(account.investments) ? account.investments : [],
-        transactions: Array.isArray(account.transactions) ? account.transactions : [],
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
       };
     } catch (error) {
       console.error('Não foi possível ler a conta demo salva.', error);
@@ -189,7 +141,6 @@ export class MoedaxDataService {
   }
 
   addDeposit(userId: string, amount: number): DemoAccount {
-<<<<<<< HEAD
     if (!Number.isFinite(amount) || amount <= 0) {
       throw new Error('Informe um valor de depósito maior que zero.');
     }
@@ -198,27 +149,17 @@ export class MoedaxDataService {
     const date = new Date().toISOString();
     const transaction: DemoTransaction = {
       id: createId(),
-=======
-    const account = this.getAccount(userId);
-    const date = new Date().toISOString();
-    const transaction = {
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
       type: 'deposit',
       title: 'Depósito na conta demo',
       description: 'Saldo virtual adicionado',
       amount,
       date,
     };
-<<<<<<< HEAD
     return this.saveAccount(userId, {
-=======
-    const updated = {
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
       ...account,
       balance: account.balance + amount,
       deposits: [{ amount, date }, ...account.deposits],
       transactions: [transaction, ...account.transactions],
-<<<<<<< HEAD
     });
   }
 
@@ -384,11 +325,6 @@ export class MoedaxDataService {
   deletePriceAlert(userId: string, alertId: string): PriceAlert[] {
     const updated = this.getPriceAlerts(userId).filter((alert) => alert.id !== alertId);
     localStorage.setItem(alertKey(userId), JSON.stringify(updated));
-=======
-    };
-    localStorage.setItem(`moedax_demo_account_${userId}`, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('moedax:account-updated', { detail: updated }));
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     return updated;
   }
 
@@ -413,11 +349,7 @@ export class MoedaxDataService {
   }
 
   saveFavoriteSymbols(userId: string, symbols: string[]): void {
-<<<<<<< HEAD
     localStorage.setItem(`moedax_favorites_${userId}`, JSON.stringify([...new Set(symbols)]));
-=======
-    localStorage.setItem(`moedax_favorites_${userId}`, JSON.stringify(symbols));
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   }
 
   priceInBrl(price: string): number {
@@ -436,7 +368,6 @@ export class MoedaxDataService {
   get fallbackAssets(): MarketAsset[] {
     return FALLBACK_ASSETS;
   }
-<<<<<<< HEAD
 
   private validateInvestment(symbol: string, quantity: number, unitPrice: number): void {
     if (!symbol.trim() || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitPrice) || unitPrice <= 0) {
@@ -459,6 +390,4 @@ export class MoedaxDataService {
     window.dispatchEvent(new CustomEvent('moedax:account-updated', { detail: account }));
     return account;
   }
-=======
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 }

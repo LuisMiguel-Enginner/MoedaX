@@ -71,25 +71,12 @@ export class CadastroComponent {
     this.loading = true;
     this.message = '';
     try {
-<<<<<<< HEAD
       await this.auth.signUp(
-=======
-      const created = await this.auth.signUp(
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
         fullName.trim(),
         email.trim(),
         password,
         accountType,
-<<<<<<< HEAD
       );
-=======
-        `${window.location.origin}/login`,
-      );
-      if (!created) {
-        this.showMessage('Este e-mail já está cadastrado. Faça login ou recupere sua senha.');
-        return;
-      }
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
       this.form.reset({ fullName: '', email: '', password: '', confirmPassword: '', accountType: 'investidor' });
       this.showMessage('Cadastro realizado com sucesso! Você já pode entrar.', 'success');

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService, CurrentUser } from '../../services/auth.service';
@@ -11,16 +10,11 @@ import {
 } from '../../services/moedax-data.service';
 
 type SectionName = 'market' | 'portfolio' | 'alerts' | 'history';
-=======
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 @Component({
   selector: 'app-section-page',
   standalone: false,
   templateUrl: './section-page.component.html',
-<<<<<<< HEAD
   styleUrl: './section-page.component.css',
 })
 export class SectionPageComponent implements OnInit {
@@ -249,10 +243,4 @@ export class SectionPageComponent implements OnInit {
       this.message = 'Cotações de demonstração: não foi possível consultar a API Cloudflare.';
     }
   }
-=======
-})
-export class SectionPageComponent {
-  private readonly route = inject(ActivatedRoute);
-  readonly title = String(this.route.snapshot.data['title'] ?? 'Seção');
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 }

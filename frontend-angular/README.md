@@ -1,6 +1,5 @@
 # MoedaX Angular
 
-<<<<<<< HEAD
 Frontend Angular do MoedaX, criado com Angular CLI 22.3.0. O projeto usa NgModules
 e componentes `standalone: false`, Angular Router, Angular Material e compilação de
 navegador sem SSR/SSG.
@@ -30,34 +29,13 @@ Rotas: `/`, `/login`, `/cadastro`, `/mercado`, `/carteira`, `/alertas` e `/histo
 ## Executar
 
 Na raiz do repositório, inicie o servidor Angular:
-=======
-Frontend Angular do MoedaX, criado com Angular CLI 22.3.0. O dashboard, login e
-cadastro foram migrados para Angular; as telas de Mercado, Alertas e Histórico
-continuam sendo telas iniciais. A autenticação usa Supabase e os endpoints atuais
-do backend, sem alteração do servidor.
-
-## Executar
-
-Na raiz do repositório, inicie o backend em um terminal:
-
-```text
-npm start
-```
-
-Em outro terminal, inicie o Angular:
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 ```text
 npm run start:angular
 ```
 
-<<<<<<< HEAD
 Abra `http://localhost:4200/`. O proxy em `proxy.conf.json` encaminha a API,
 CSS e imagens ao Worker Cloudflare; não é necessário iniciar o backend Node.
-=======
-Abra `http://localhost:4200/`. O proxy em `proxy.conf.json` encaminha `/api` para
-o backend em `http://localhost:3000`.
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 ## Validar
 
@@ -65,10 +43,7 @@ o backend em `http://localhost:3000`.
 npm run build
 npm test -- --watch=false
 ```
-<<<<<<< HEAD
 
 Para publicar como SPA estática, configure o provedor para servir `index.html` nas
 rotas do Angular. Os links do repositório e da aplicação publicada devem ser incluídos
 na entrega do AVA.
-=======
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534

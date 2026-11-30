@@ -1,6 +1,5 @@
 {
   "/api": {
-<<<<<<< HEAD
     "target": "https://moedax.luismiguelgomesoliveira-014.workers.dev",
     "secure": true,
     "changeOrigin": true
@@ -13,20 +12,6 @@
   "/imagens": {
     "target": "https://moedax.luismiguelgomesoliveira-014.workers.dev",
     "secure": true,
-=======
-    "target": "http://localhost:3000",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/css": {
-    "target": "http://localhost:3000",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/imagens": {
-    "target": "http://localhost:3000",
-    "secure": false,
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     "changeOrigin": true
   }
 }
