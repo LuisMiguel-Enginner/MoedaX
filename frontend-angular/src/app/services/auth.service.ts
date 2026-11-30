@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import { inject, Injectable } from '@angular/core';
 import { CloudflareApiError, CloudflareApiService } from './cloudflare-api.service';
+=======
+import { Injectable } from '@angular/core';
+import type { SupabaseClient } from '@supabase/supabase-js';
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 export interface CurrentUser {
   id: string;
@@ -10,6 +15,7 @@ export interface CurrentUser {
   accountLabel: string;
 }
 
+<<<<<<< HEAD
 interface ApiUser {
   id: string | number;
   email: string;
@@ -18,10 +24,16 @@ interface ApiUser {
   firstName?: string;
   role?: string;
   accountType?: string;
+=======
+interface SupabaseConfig {
+  url: string;
+  anonKey: string;
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+<<<<<<< HEAD
   private readonly api = inject(CloudflareApiService);
 
   async getCurrentUser(): Promise<CurrentUser> {
@@ -34,17 +46,65 @@ export class AuthService {
       return this.toUser(
         String(user.id),
         user.email || '',
+=======
+  private clientPromise?: Promise<SupabaseClient>;
+
+  async getClient(): Promise<SupabaseClient> {
+    this.clientPromise ??= this.createClient();
+    return this.clientPromise;
+  }
+
+  async getCurrentUser(): Promise<CurrentUser> {
+    try {
+      const client = await this.getClient();
+      const { data, error } = await client.auth.getSession();
+      if (error) {
+        throw error;
+      }
+      const session = data.session;
+      if (!session) {
+        return this.demoUser();
+      }
+
+      let profile: { full_name: string; account_type: string } | null = null;
+      try {
+        const { data, error: profileError } = await client
+          .from('profiles')
+          .select('full_name, account_type')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        if (profileError) {
+          console.warn('Não foi possível carregar o perfil; usando os metadados da conta.', profileError.message);
+        } else {
+          profile = data;
+        }
+      } catch (error) {
+        console.warn('Não foi possível consultar o perfil; usando os metadados da conta.', error);
+      }
+
+      const metadata = session.user.user_metadata ?? {};
+      const fullName = String(profile?.full_name || metadata['full_name'] || session.user.email?.split('@')[0] || 'Usuário').trim();
+      const accountType = profile?.account_type || metadata['account_type'];
+      return this.toUser(
+        session.user.id,
+        session.user.email || '',
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
         fullName,
         accountType === 'administrador' ? 'Administrador' : 'Conta pessoal',
       );
     } catch (error) {
+<<<<<<< HEAD
       if (error instanceof CloudflareApiError && error.status === 401) this.api.clearToken();
       console.warn('Não foi possível consultar a sessão Cloudflare; usando o perfil demo local.', error);
+=======
+      console.warn('Autenticação indisponível; usando a conta demo local.', error);
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
       return this.demoUser();
     }
   }
 
   async hasSession(): Promise<boolean> {
+<<<<<<< HEAD
     if (!this.api.getToken()) return false;
     try {
       await this.api.request('/api/auth/me');
@@ -54,10 +114,24 @@ export class AuthService {
         this.api.clearToken();
         return false;
       }
+=======
+    const client = await this.getClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) {
+      throw error;
+    }
+    return Boolean(data.session);
+  }
+
+  async signIn(email: string, password: string): Promise<void> {
+    const { error } = await (await this.getClient()).auth.signInWithPassword({ email, password });
+    if (error) {
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
       throw error;
     }
   }
 
+<<<<<<< HEAD
   async signIn(email: string, password: string): Promise<void> {
     const result = await this.api.request<{ token: string }>('/api/auth/login', {
       method: 'POST',
@@ -75,21 +149,127 @@ export class AuthService {
 
   async signOut(): Promise<void> {
     this.api.clearToken();
+=======
+  async signInWithGoogle(redirectTo: string): Promise<void> {
+    const { error } = await (await this.getClient()).auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo },
+    });
+    if (error) {
+      throw error;
+    }
+  }
+
+  async resetPassword(email: string, redirectTo: string): Promise<void> {
+    const { error } = await (await this.getClient()).auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) {
+      throw error;
+    }
+  }
+
+  async signUp(fullName: string, email: string, password: string, accountType: string, redirectTo: string): Promise<boolean> {
+    const { data, error } = await (await this.getClient()).auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectTo,
+        data: { full_name: fullName, account_type: accountType },
+      },
+    });
+    if (error) {
+      throw error;
+    }
+    if (!data.user?.identities?.length) {
+      return false;
+    }
+    if (data.session) {
+      await (await this.getClient()).auth.signOut();
+    }
+    return true;
+  }
+
+  async signOut(): Promise<void> {
+    const client = await this.getClient();
+    const { error } = await client.auth.signOut();
+    if (error) {
+      throw error;
+    }
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     localStorage.removeItem('moedax_demo_name');
     localStorage.removeItem('moedax_demo_email');
   }
 
   mapError(error: unknown): string {
     const message = error instanceof Error ? error.message : String(error ?? '');
+<<<<<<< HEAD
     if (error instanceof CloudflareApiError && error.status === 409) return 'Este e-mail já está cadastrado. Faça login ou recupere sua senha.';
     if (error instanceof CloudflareApiError && error.status === 401) return 'E-mail ou senha incorretos. Verifique seus dados e tente novamente.';
     if (error instanceof CloudflareApiError && error.status === 400) return 'Confira os dados informados e tente novamente.';
     if (error instanceof TypeError || /failed to fetch|fetch failed|networkerror/i.test(message)) {
       return 'Não foi possível conectar à API Cloudflare. Confira sua conexão e proxy.conf.json.';
+=======
+    const text = message.toLowerCase();
+    if (text.includes('database error saving new user') || text.includes('error saving new user')) {
+      return 'O cadastro chegou ao Supabase, mas o perfil não pôde ser criado. Execute supabase/schema.sql no projeto.';
+    }
+    if (text.includes('row-level security') || text.includes('violates row-level security policy')) {
+      return 'O cadastro foi bloqueado por uma política RLS. Confira o trigger handle_new_user no Supabase.';
+    }
+    if (text.includes('email rate limit exceeded')) {
+      return 'O serviço de e-mail atingiu o limite temporário de envios. Aguarde alguns minutos e tente novamente.';
+    }
+    if (text.includes('failed to fetch') || text.includes('networkerror')) {
+      return 'Não foi possível conectar. Confirme se o backend está rodando e se a configuração do Supabase está disponível.';
+    }
+    if (text.includes('signup is disabled')) {
+      return 'O cadastro de novos usuários está desativado nas configurações do Supabase.';
+    }
+    if (text.includes('invalid login credentials')) {
+      return 'E-mail ou senha incorretos. Verifique seus dados e tente novamente.';
+    }
+    if (text.includes('user already registered') || text.includes('email already registered') || text.includes('already exists')) {
+      return 'Este e-mail já está cadastrado. Faça login ou recupere sua senha.';
+    }
+    if (text.includes('email not confirmed')) {
+      return 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.';
+    }
+    if (text.includes('unable to validate email')) {
+      return 'Informe um endereço de e-mail válido.';
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     }
     return message || 'Ocorreu um erro. Tente novamente.';
   }
 
+<<<<<<< HEAD
+=======
+  private async createClient(): Promise<SupabaseClient> {
+    const config = await this.loadConfig();
+    const { createClient } = await import('@supabase/supabase-js');
+    return createClient(config.url, config.anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
+  }
+
+  private async loadConfig(): Promise<SupabaseConfig> {
+    const paths = ['/api/supabase-config', '../frontend/supabase-config.json', '/frontend/supabase-config.json'];
+    for (const path of paths) {
+      try {
+        const response = await fetch(path);
+        if (!response.ok) {
+          continue;
+        }
+        const config = (await response.json()) as Partial<SupabaseConfig>;
+        if (config.url && config.anonKey) {
+          return { url: config.url, anonKey: config.anonKey };
+        }
+      } catch {
+        continue;
+      }
+    }
+    throw new Error('Supabase não configurado. Inicie o backend e configure SUPABASE_URL/SUPABASE_ANON_KEY.');
+  }
+
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   private demoUser(): CurrentUser {
     const fullName = (localStorage.getItem('moedax_demo_name') || 'Usuário Demo').trim() || 'Usuário Demo';
     return this.toUser(

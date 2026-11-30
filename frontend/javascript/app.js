@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 import { requestApi } from './cloudflare-api.js';
 
+=======
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 const fallbackAssets = [
   { symbol: 'BTC', name: 'Bitcoin', type: 'crypto', price: 'R$ 621.480,20', change: '+3,84%', direction: 'up', icon: '₿', color: 'btc', points: 'M0,23 C12,24 20,10 31,17 S50,7 62,14 S79,4 94,2' },
   { symbol: 'ETH', name: 'Ethereum', type: 'crypto', price: 'R$ 18.942,70', change: '+2,19%', direction: 'up', icon: '◆', color: 'eth', points: 'M0,25 C15,21 19,22 30,14 S48,18 59,10 S76,12 94,3' },
@@ -7,6 +10,10 @@ const fallbackAssets = [
   { symbol: 'EUR', name: 'Euro', type: 'fiat', price: 'R$ 6,1087', change: '+0,16%', direction: 'up', icon: '€', color: 'eur', points: 'M0,21 C10,17 20,22 30,16 S46,18 60,12 S78,15 94,9' }
 ];
 
+<<<<<<< HEAD
+=======
+const apiUrl = '/api/assets';
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 let assets = [...fallbackAssets];
 let currentFilter = 'all';
 
@@ -37,7 +44,13 @@ function renderAssets() {
 
 async function loadAssets() {
   try {
+<<<<<<< HEAD
     const data = await requestApi('/api/assets');
+=======
+    const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error('API indisponível');
+    const data = await response.json();
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     if (Array.isArray(data.assets) && data.assets.length) assets = data.assets;
   } catch (error) {
     console.info('Modo demonstração ativo:', error.message);

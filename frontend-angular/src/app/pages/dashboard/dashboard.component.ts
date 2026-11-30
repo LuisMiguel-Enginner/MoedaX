@@ -35,7 +35,11 @@ export class DashboardComponent implements OnInit {
   search = '';
   loading = true;
   message = '';
+<<<<<<< HEAD
   chartPath = 'M0,150 C90,165 145,85 245,115 S390,55 485,85 S625,30 720,48';
+=======
+  chartPath = '';
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   today = new Date();
   sidebarCollapsed = false;
   mobileSidebarOpen = false;

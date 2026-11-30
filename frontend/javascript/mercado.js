@@ -1,8 +1,11 @@
 import { getCurrentUser } from './session-user.js';
 import { addDemoInvestment, formatDemoBRL, getDemoAccount, initDepositControls, initNotificationButton } from './demo-account.js';
 
+<<<<<<< HEAD
 import { requestApi } from './cloudflare-api.js';
 
+=======
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 const fallbackAssets = [
   { symbol: 'BTC', name: 'Bitcoin', price: 'R$ 612.340,12', change: '+3,21%', icon: '₿', color: 'btc' },
   { symbol: 'ETH', name: 'Ethereum', price: 'R$ 23.487,56', change: '+2,15%', icon: '◆', color: 'eth' },
@@ -33,11 +36,20 @@ function assetIcon(asset) {
 }
 
 async function loadAssets() {
+<<<<<<< HEAD
   try {
     const data = await requestApi('/api/assets');
     if (data.assets?.length) return data.assets;
   } catch {
     /* Usa os valores locais quando a API estiver indisponível. */
+=======
+  for (const url of ['/api/assets', 'http://localhost:3000/api/assets']) {
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      if (data.assets?.length) return data.assets;
+    } catch { /* usa os valores locais quando a API estiver indisponível */ }
+>>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   }
   return fallbackAssets;
 }
