@@ -1,9 +1,6 @@
 import { getCurrentUser, signOut } from './session-user.js';
 import { formatDemoBRL, getDemoAccount, initDepositControls, initNotificationButton } from './demo-account.js';
-<<<<<<< HEAD
 import { requestApi } from './cloudflare-api.js';
-=======
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 const DEFAULT_PORTFOLIO = {};
 const DEFAULT_FAVORITE_SYMBOLS = ['BTC', 'ETH', 'USD', 'EUR'];
@@ -82,44 +79,22 @@ function getUserFavoriteSymbols(userId, assets) {
 }
 
 async function fetchMarketAssets() {
-<<<<<<< HEAD
   try {
     const data = await requestApi('/api/assets');
     if (data.assets?.length) return data.assets;
   } catch {
     /* Mantém as cotações de demonstração se a API estiver indisponível. */
-=======
-  const apiUrls = ['/api/assets', 'http://localhost:3000/api/assets'];
-  for (const apiUrl of apiUrls) {
-    try {
-      const response = await fetch(apiUrl);
-      if (!response.ok) continue;
-      const data = await response.json();
-      if (data.assets?.length) return data.assets;
-    } catch {
-      /* tenta a próxima fonte */
-    }
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   }
   return FALLBACK_MARKET_ASSETS;
 }
 
 async function fetchAssetHistories(assets) {
   const results = await Promise.all(assets.map(async (asset) => {
-<<<<<<< HEAD
     try {
       const data = await requestApi(`/api/history?symbol=${encodeURIComponent(asset.symbol)}&period=24h`);
       if (data.history?.length) return [asset.symbol, data.history];
     } catch {
       /* Mantém a curva de fallback se a API estiver indisponível. */
-=======
-    for (const url of [`/api/history?symbol=${asset.symbol}&period=24h`, `http://localhost:3000/api/history?symbol=${asset.symbol}&period=24h`]) {
-      try {
-        const response = await fetch(url);
-        const data = await response.json();
-        if (data.history?.length) return [asset.symbol, data.history];
-      } catch { /* mantém a curva de fallback */ }
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     }
     return [asset.symbol, []];
   }));

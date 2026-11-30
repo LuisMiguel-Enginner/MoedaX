@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 import { mapAuthError, requestApi, showMessage, hideMessage } from './cloudflare-api.js';
 import { getCurrentUser } from './session-user.js';
-=======
-import { getSupabase, mapAuthError, showMessage, hideMessage } from './supabase-client.js';
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
 
 const form = document.querySelector('#registerForm');
 const messageEl = document.querySelector('#authMessage');
@@ -74,7 +70,6 @@ async function handleRegister(event) {
   submitBtn.querySelector('span').textContent = 'Cadastrando…';
 
   try {
-<<<<<<< HEAD
     await requestApi('/api/auth/register', {
       method: 'POST',
       body: {
@@ -84,28 +79,6 @@ async function handleRegister(event) {
         role: accountType,
       },
     });
-=======
-    const supabase = await getSupabase();
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: new URL('login.html', window.location.href).href,
-        data: {
-          full_name: fullName,
-          account_type: accountType,
-        },
-      },
-    });
-    if (error) throw error;
-
-    if (!data.user?.identities?.length) {
-      showMessage(messageEl, 'error', 'Este e-mail já está cadastrado. Faça login ou recupere sua senha.');
-      return;
-    }
-
-    if (data.session) await supabase.auth.signOut();
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
     showMessage(messageEl, 'success', 'Cadastro realizado com sucesso! Redirecionando para o login...');
     form.reset();
     document.querySelectorAll('[data-requirement]').forEach((item) => item.classList.remove('valid'));
@@ -113,11 +86,7 @@ async function handleRegister(event) {
     return;
   } catch (err) {
     console.error('Erro ao cadastrar usuário:', err);
-<<<<<<< HEAD
     showMessage(messageEl, 'error', mapAuthError(err));
-=======
-    showMessage(messageEl, 'error', mapAuthError(err.message));
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   } finally {
     submitBtn.disabled = false;
     submitBtn.querySelector('span').textContent = 'Cadastrar';
@@ -126,17 +95,9 @@ async function handleRegister(event) {
 
 async function redirectIfLoggedIn() {
   try {
-<<<<<<< HEAD
     if (await getCurrentUser()) window.location.href = 'index.html';
   } catch (error) {
     showMessage(messageEl, 'error', mapAuthError(error));
-=======
-    const supabase = await getSupabase();
-    const { data } = await supabase.auth.getSession();
-    if (data.session) window.location.href = 'index.html';
-  } catch {
-    /* config ausente */
->>>>>>> c79e79ac751905b0d7a34eb9db957624da2f1534
   }
 }
 

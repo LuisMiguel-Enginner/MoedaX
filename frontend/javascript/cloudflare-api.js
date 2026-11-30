@@ -68,7 +68,7 @@ export function clearAuthToken() {
 export function mapAuthError(error) {
   if (error?.status === 400) return 'Confira os dados informados e tente novamente.';
   if (error?.status === 401) return 'E-mail ou senha incorretos. Verifique seus dados e tente novamente.';
-  if (error?.status === 409) return 'Este e-mail já está cadastrado. Faça login ou recupere sua senha.';
+  if (error?.status === 409) return 'Este e-mail já está cadastrado. Faça login com a conta existente.';
   if (error instanceof TypeError || /failed to fetch|networkerror/i.test(error?.message || '')) {
     return 'Não foi possível conectar à API Cloudflare. Confira sua conexão e a URL em cloudflare-config.json.';
   }
