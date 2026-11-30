@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="imagens/logo-moedax.svg" />
+  <meta name="description" content="Faça login na MoedaX — compare e monitore cotações de moedas e criptomoedas." />
+  <title>MoedaX | Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module">
+    import { mountMoedaxLogos } from './javascript/moedax-logo.js';
+    mountMoedaxLogos();
+  </script>
+  <script type="module" src="javascript/login.js"></script>
+</head>
+<body class="auth-page auth-page--login">
+  <header class="auth-header auth-header--login">
+    <a class="auth-brand auth-brand-center" href="login.html">
+      <span class="logo-slot" data-moedax-logo data-logo-title="MoedaX"></span>
+    </a>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <section class="auth-info auth-info--login" aria-label="Sobre a MoedaX">
+        <div class="auth-info__copy">
+          <span class="logo-slot logo-slot--panel" data-moedax-logo="decorative"></span>
+          <h1>Compare, analise, invista</h1>
+          <p class="auth-lead">Acompanhe cotações, compare moedas e tome decisões mais inteligentes para o seu futuro financeiro.</p>
+        </div>
+        <div class="auth-info__visual">
+          <img src="imagens/login-ilustracao-moedas.png" alt="" class="auth-coins-art" width="383" height="170" />
+        </div>
+      </section>
+
+      <section class="auth-panel-form" aria-labelledby="loginTitle">
+        <div class="auth-form-block">
+          <h2 id="loginTitle">Bem-vindo de volta!</h2>
+          <p class="auth-subtitle">Faça login para continuar</p>
+
+          <div id="authMessage" class="auth-message error" hidden role="alert"></div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="field">
+              <i data-lucide="mail" class="field-icon" aria-hidden="true"></i>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="E-mail" required />
+            </div>
+            <div class="field">
+              <i data-lucide="lock" class="field-icon" aria-hidden="true"></i>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Senha" required minlength="6" />
+            </div>
+
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input id="remember" name="remember" type="checkbox" />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                Lembrar de mim
+              </label>
+            </div>
+
+            <button id="loginSubmit" class="btn-primary" type="submit">
+              <span>Entrar</span>
+              <span class="btn-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+            </button>
+          </form>
+
+          <p class="auth-footer-text">Não tem uma conta? <a href="cadastro.html">Cadastre-se</a></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

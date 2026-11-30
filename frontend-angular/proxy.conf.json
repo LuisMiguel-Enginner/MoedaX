@@ -1,0 +1,17 @@
+{
+  "/api": {
+    "target": "https://moedax.luismiguelgomesoliveira-014.workers.dev",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/css": {
+    "target": "https://moedax.luismiguelgomesoliveira-014.workers.dev",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/imagens": {
+    "target": "https://moedax.luismiguelgomesoliveira-014.workers.dev",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

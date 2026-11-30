@@ -1,0 +1,222 @@
+<div class="business-page">
+  <header class="page-header">
+    <div>
+      <a mat-button routerLink="/"><mat-icon>arrow_back</mat-icon> Visão geral</a>
+      <h1>{{ title }}</h1>
+      <p>Dados operacionais de demonstração salvos neste navegador; não são enviados ao D1.</p>
+    </div>
+  </header>
+
+  <div *ngIf="message" class="page-message" role="status">{{ message }}</div>
+  <div *ngIf="error" class="page-error" role="alert">{{ error }}</div>
+  <mat-card *ngIf="loading" appearance="outlined" class="empty-card">
+    <mat-card-content>Carregando dados da conta e do mercado...</mat-card-content>
+  </mat-card>
+
+  <ng-container *ngIf="!loading && section === 'market'">
+    <section class="market-intro">
+      <div>
+        <h2>Ativos disponíveis</h2>
+        <p>As cotações vêm da API Cloudflare. Favoritos e compras são registros locais de demonstração.</p>
+      </div>
+      <mat-card appearance="outlined" class="balance-card">
+        <mat-card-content>
+          <span>Saldo virtual</span>
+          <strong>{{ money(account.balance) }}</strong>
+          <form class="deposit-form" (ngSubmit)="addDeposit()">
+            <mat-form-field appearance="outline">
+              <mat-label>Adicionar saldo demo (R$)</mat-label>
+              <input matInput type="number" min="0.01" step="0.01" max="9999999999.99" [(ngModel)]="depositAmount" name="depositAmount" required />
+            </mat-form-field>
+            <button mat-flat-button color="primary" type="submit">Adicionar</button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <section class="asset-grid" aria-label="Ativos de mercado">
+      <mat-card *ngFor="let asset of assets" appearance="outlined" class="asset-card">
+        <mat-card-header>
+          <span mat-card-avatar class="asset-icon" [ngClass]="asset.color">{{ asset.icon }}</span>
+          <mat-card-title>{{ asset.name }}</mat-card-title>
+          <mat-card-subtitle>{{ asset.symbol }} · {{ asset.type === 'crypto' ? 'Criptomoeda' : 'Moeda fiduciária' }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="asset-price">{{ asset.price }}</p>
+          <p [class.negative]="asset.direction === 'down'" [class.positive]="asset.direction === 'up'">
+            {{ asset.change }} nas últimas 24 horas
+          </p>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-button type="button" (click)="toggleFavorite(asset)">
+            <mat-icon>{{ isFavorite(asset.symbol) ? 'star' : 'star_outline' }}</mat-icon>
+            {{ isFavorite(asset.symbol) ? 'Favorito' : 'Favoritar' }}
+          </button>
+          <button mat-flat-button color="primary" type="button" (click)="startPurchase(asset)">Investir</button>
+        </mat-card-actions>
+      </mat-card>
+      <mat-card *ngIf="!assets.length" appearance="outlined" class="empty-card">
+        <mat-card-content>Nenhum ativo disponível no momento.</mat-card-content>
+      </mat-card>
+    </section>
+
+    <mat-card *ngIf="investmentSymbol" appearance="outlined" class="form-card">
+      <mat-card-header>
+        <mat-card-title>Investir em {{ selectedAsset?.name || investmentSymbol }}</mat-card-title>
+        <mat-card-subtitle>O valor será descontado do saldo virtual da demonstração.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="record-form" (ngSubmit)="saveInvestment()">
+          <mat-form-field appearance="outline">
+            <mat-label>Quantidade</mat-label>
+            <input matInput type="number" min="0.00000001" step="any" [(ngModel)]="investmentQuantity" name="investmentQuantity" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Preço por unidade (R$)</mat-label>
+            <input matInput type="number" min="0.00000001" step="any" [(ngModel)]="investmentUnitPrice" name="investmentUnitPrice" required />
+          </mat-form-field>
+          <div class="form-total"><span>Total da operação</span><strong>{{ money(estimatedInvestmentCost) }}</strong></div>
+          <div class="form-actions">
+            <button mat-button type="button" (click)="cancelInvestmentEdit()">Cancelar</button>
+            <button mat-flat-button color="primary" type="submit">Confirmar compra demo</button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+
+  <ng-container *ngIf="!loading && section === 'portfolio'">
+    <section class="portfolio-summary">
+      <mat-card appearance="outlined">
+        <mat-card-content><span>Saldo virtual</span><strong>{{ money(account.balance) }}</strong></mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-content><span>Total investido</span><strong>{{ money(account.investedTotal) }}</strong></mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-content><span>Posições</span><strong>{{ account.investments.length }}</strong></mat-card-content>
+      </mat-card>
+    </section>
+
+    <mat-card *ngIf="editingInvestmentId" appearance="outlined" class="form-card">
+      <mat-card-header>
+        <mat-card-title>Editar posição em {{ assetName(investmentSymbol) }}</mat-card-title>
+        <mat-card-subtitle>A alteração recalcula o saldo virtual e os indicadores da carteira.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="record-form" (ngSubmit)="saveInvestment()">
+          <mat-form-field appearance="outline">
+            <mat-label>Quantidade</mat-label>
+            <input matInput type="number" min="0.00000001" step="any" [(ngModel)]="investmentQuantity" name="editQuantity" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Preço de compra por unidade (R$)</mat-label>
+            <input matInput type="number" min="0.00000001" step="any" [(ngModel)]="investmentUnitPrice" name="editUnitPrice" required />
+          </mat-form-field>
+          <div class="form-total"><span>Total registrado</span><strong>{{ money(estimatedInvestmentCost) }}</strong></div>
+          <div class="form-actions">
+            <button mat-button type="button" (click)="cancelInvestmentEdit()">Cancelar</button>
+            <button mat-flat-button color="primary" type="submit">Salvar alterações</button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <section class="record-list" aria-label="Posições da carteira">
+      <mat-card *ngFor="let investment of account.investments" appearance="outlined" class="record-card">
+        <mat-card-content>
+          <div class="record-main">
+            <span class="record-symbol">{{ investment.symbol }}</span>
+            <div><strong>{{ investment.assetName }}</strong><span>{{ formatQuantity(investment.quantity) }} unidades · {{ formatDate(investment.date) }}</span></div>
+          </div>
+          <div class="record-value"><span>Preço de compra</span><strong>{{ money(investment.unitPrice) }}</strong></div>
+          <div class="record-value"><span>Valor investido</span><strong>{{ money(investment.amount) }}</strong></div>
+          <div class="record-actions">
+            <button mat-button type="button" (click)="editInvestment(investment)"><mat-icon>edit</mat-icon> Editar</button>
+            <button mat-button color="warn" type="button" (click)="deleteInvestment(investment)"><mat-icon>delete</mat-icon> Excluir</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card *ngIf="!account.investments.length" appearance="outlined" class="empty-card">
+        <mat-card-content>Você ainda não tem investimentos. Acesse o <a routerLink="/mercado">Mercado</a> para iniciar o fluxo de demonstração.</mat-card-content>
+      </mat-card>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="!loading && section === 'alerts'">
+    <mat-card appearance="outlined" class="form-card">
+      <mat-card-header>
+        <mat-card-title>{{ editingAlertId ? 'Editar alerta de preço' : 'Cadastrar alerta de preço' }}</mat-card-title>
+        <mat-card-subtitle>Os alertas ficam salvos localmente e não enviam notificações em segundo plano.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="record-form" (ngSubmit)="saveAlert()">
+          <mat-form-field appearance="outline">
+            <mat-label>Ativo</mat-label>
+            <select matNativeControl [(ngModel)]="alertForm.symbol" name="alertSymbol" required>
+              <option *ngFor="let asset of assets" [value]="asset.symbol">{{ asset.symbol }} — {{ asset.name }}</option>
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Preço-alvo (R$)</mat-label>
+            <input matInput type="number" min="0.00000001" step="any" [(ngModel)]="alertForm.targetPrice" name="targetPrice" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Condição</mat-label>
+            <select matNativeControl [(ngModel)]="alertForm.condition" name="alertCondition" required>
+              <option value="above">Quando atingir ou superar</option>
+              <option value="below">Quando atingir ou ficar abaixo</option>
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Observação (opcional)</mat-label>
+            <input matInput maxlength="120" [(ngModel)]="alertForm.note" name="alertNote" />
+          </mat-form-field>
+          <div class="form-actions">
+            <button *ngIf="editingAlertId" mat-button type="button" (click)="cancelAlertEdit()">Cancelar</button>
+            <button mat-flat-button color="primary" type="submit">{{ editingAlertId ? 'Salvar alerta' : 'Cadastrar alerta' }}</button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <section class="record-list" aria-label="Alertas cadastrados">
+      <mat-card *ngFor="let alert of alerts" appearance="outlined" class="record-card">
+        <mat-card-content>
+          <div class="record-main">
+            <span class="record-symbol">{{ alert.symbol }}</span>
+            <div><strong>{{ assetName(alert.symbol) }}</strong><span>{{ alert.condition === 'above' ? 'Atingir ou superar' : 'Atingir ou ficar abaixo' }} · {{ formatDate(alert.createdAt) }}</span></div>
+          </div>
+          <div class="record-value"><span>Preço-alvo</span><strong>{{ money(alert.targetPrice) }}</strong></div>
+          <p *ngIf="alert.note" class="record-note">{{ alert.note }}</p>
+          <div class="record-actions">
+            <button mat-button type="button" (click)="editAlert(alert)"><mat-icon>edit</mat-icon> Editar</button>
+            <button mat-button color="warn" type="button" (click)="deleteAlert(alert)"><mat-icon>delete</mat-icon> Excluir</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card *ngIf="!alerts.length" appearance="outlined" class="empty-card">
+        <mat-card-content>Nenhum alerta cadastrado. Use o formulário acima para criar seu primeiro alerta.</mat-card-content>
+      </mat-card>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="!loading && section === 'history'">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Extrato da conta demo</mat-card-title>
+        <mat-card-subtitle>Depósitos virtuais e compras de investimentos registradas nesta demonstração.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="transaction-list" *ngIf="account.transactions.length; else noTransactions">
+          <article *ngFor="let transaction of account.transactions" class="transaction-row">
+            <mat-icon>{{ transaction.type === 'deposit' ? 'south_west' : 'trending_up' }}</mat-icon>
+            <div class="transaction-description"><strong>{{ transaction.title }}</strong><span>{{ transaction.description }} · {{ formatDate(transaction.date) }}</span></div>
+            <strong [class.negative]="transaction.type !== 'deposit'">{{ transaction.type === 'deposit' ? '+' : '−' }}{{ money(transaction.amount) }}</strong>
+          </article>
+        </div>
+        <ng-template #noTransactions><p class="empty-copy">Nenhuma movimentação ainda. Adicione saldo no Mercado para executar o fluxo completo de demonstração.</p></ng-template>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+</div>
